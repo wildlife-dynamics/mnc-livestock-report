@@ -21,7 +21,7 @@ installed_requirements:
   name: pydeck
   version: {version: ==0.9.2}
 params_sha256: 43a97e9fd540a9973aafeb6f847c99cd47faa4d759dc947a5a8fcd3c54090dd6
-spec_sha256: a2c58a34f21e01b1f6a2305fe6a5c5600de343ecf6bf69afd44a8e4fe4efea9e
+spec_sha256: 55498fbb668b4aa80309f0b196c901fa68090109b98b6de319a9cc2fcb19cdf1
 
 ```
 

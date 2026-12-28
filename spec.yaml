@@ -1,5 +1,63 @@
 id: livestock_monitoring
 
+metadata:
+  name: MNC Livestock Report
+  description: >-
+    Mobile boma movements, cattle counts, livestock predation and illegal grazing at Mara North
+    Conservancy from EarthRanger: maps over the conservancy's grazing zones and parcels, daily
+    counts per event type and a list of predation events, on one dashboard, with every table
+    offered as a CSV and every map as a PNG.
+  maintainers:
+    - name: Tevin Temu
+      email: tevin@wildlifedynamics.com
+      role: owner
+  outputs:
+    - name: Livestock maps
+      type: map
+      description: >-
+        Three maps on satellite imagery over the conservancy boundary, the grazing zones and the
+        parcels: mobile boma movements, livestock predation coloured by livestock species, and
+        illegal grazing. Each map is also saved as HTML and PNG.
+      indicators:
+        - name: Livestock
+    - name: Mobile boma movements per day
+      type: table
+      description: >-
+        Boma movements per day, in the form's time zone. Saved as
+        mobile_boma_movements_per_day.csv.
+      indicators:
+        - name: Livestock
+    - name: Cattle counts
+      type: table
+      description: >-
+        Each cattle count with the cattle in Zone 1, Zone 2/3 and Zone 4 and their total. Saved as
+        cattle_counts.csv.
+      indicators:
+        - name: Livestock
+    - name: Livestock predation
+      type: table
+      description: >-
+        Predation events and livestock affected per day, and each predation event with its
+        livestock species, suspected predator and livestock affected. Saved as
+        livestock_predation_per_day.csv and livestock_predation_events.csv.
+      indicators:
+        - name: Human-wildlife conflict
+    - name: Illegal grazing per day
+      type: table
+      description: >-
+        Illegal grazing events per day. Saved as illegal_grazing_per_day.csv.
+      indicators:
+        - name: Livestock
+  license: BSD-3-Clause
+  repository: https://github.com/wildlife-dynamics/mnc-livestock-report
+  documentation: https://wildlife-dynamics.github.io/mnc-livestock-report/
+  readme: README.md
+  keywords: [livestock, mobile-boma, cattle, predation, illegal-grazing, mara-north, earthranger]
+  thumbnail: resources/thumbnail.png
+  preview_images:
+    - resources/preview-illegal-grazing.png
+    - resources/preview-tables.png
+
 requirements:
   - name: ecoscope-platform
     version: ==2.52.0

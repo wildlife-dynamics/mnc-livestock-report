@@ -1,151 +1,152 @@
-# MNC Livestock Report — User Guide
+# MNC Livestock Report
 
-This guide walks you through configuring and running the MNC Livestock Report workflow, which processes mobile boma movement, cattle count, livestock predation, and illegal grazing events from EarthRanger to produce tabular CSV reports, interactive maps, and a dashboard.
+![Livestock predation from made-up events](resources/thumbnail.png)
 
----
+*Livestock predation from made-up events. Every image in this repository is made from synthetic
+data, not from Mara North Conservancy's events.*
 
-## Overview
+Mobile boma movements, cattle counts, livestock predation and illegal grazing in Mara North
+Conservancy, from the events recorded in EarthRanger: maps over the conservancy's grazing zones
+and parcels, and daily counts, on one dashboard.
 
-The workflow delivers, for each run:
+Documentation: **[wildlife-dynamics.github.io/mnc-livestock-report](https://wildlife-dynamics.github.io/mnc-livestock-report/)**
+(User Guide and Troubleshooting).
 
-**CSV tables**
-- **mobile_boma_movement_summary_table.csv** — daily count of unique mobile boma movement events
-- **total_cattle_count_summary_table.csv** — cattle counts per grazing zone per date, with a total column computed by the workflow
-- **total_livestock_predation_summary_table.csv** — daily count of unique livestock predation events
-- **livestock_predation_summary_table.csv** — detailed predation records by species, suspected predator, and total animals affected
+## What it produces
 
-**Maps (HTML + PNG)**
-- **boma_movement_map** — point map of mobile boma locations over the grazing zones, parcels, and conservancy boundary
-- **livestock_predation_events** — point map of predation incidents over the same base layers, coloured by livestock species
-- **illegal_grazing_map** — point map of illegal grazing incidents over the same base layers
+| Widget | What it shows |
+|---|---|
+| **Mobile Boma Movements Map** | Each boma move as an orange point |
+| **Mobile Boma Movements per Day** | Boma moves per day |
+| **Cattle Counts** | Each cattle count: the cattle in the Zone 1 and Zone 2/3 mobile bomas and in Zone 4, and their total |
+| **Livestock Predation Map** | Each attack, coloured by livestock species |
+| **Livestock Predation per Day** | Attacks and livestock affected per day |
+| **Livestock Predation Events** | One row per attack: date, livestock species, suspected predator, livestock affected |
+| **Illegal Grazing Map** | Each illegal grazing report as a red point |
+| **Illegal Grazing per Day** | Illegal grazing reports per day |
 
-**Dashboard**
+Every map shows the conservancy boundaries, the grazing zones and the parcels across the river on
+satellite imagery with place names, and opens on Mara North. Dates are counted in the time zone
+chosen on the form (Africa/Nairobi for Mara North). Events without a location count in the tables
+and are left off the maps.
 
-A dashboard combining the three maps above and the two count-summary tables (cattle count, livestock predation) as interactive widgets.
+**Downloads.** Each table has a download button in its widget, and the dashboard's Files list
+offers every table as a CSV and every map as a PNG:
 
----
+| File | Contents |
+|---|---|
+| `mobile_boma_map.png` | Mobile Boma Movements Map |
+| `mobile_boma_movements_per_day.csv` | `Date`, `Boma Movements` |
+| `cattle_counts.csv` | `Date`, `Zone 1`, `Zone 2/3`, `Zone 4`, `Total` |
+| `livestock_predation_map.png` | Livestock Predation Map |
+| `livestock_predation_per_day.csv` | `Date`, `Predation Events`, `Livestock Affected` |
+| `livestock_predation_events.csv` | `Date`, `Livestock Species`, `Suspected Predator`, `Livestock Affected` |
+| `illegal_grazing_map.png` | Illegal Grazing Map |
+| `illegal_grazing_per_day.csv` | `Date`, `Illegal Grazing Events` |
 
-## Prerequisites
+The results folder (`ECOSCOPE_WORKFLOWS_RESULTS`) also holds each map and table as HTML. An event
+type with nothing recorded in the period leaves its widgets empty; the rest of the report still
+runs.
 
-Before running the workflow, ensure you have:
+![Illegal grazing from made-up events](resources/preview-illegal-grazing.png)
 
-- Access to an **EarthRanger** instance with `mobile_boma_rep`, `cattle_count`, `livestock_predation_rep`, and `illegal_grazing_rep` events recorded for the analysis period
-- Network access to **Dropbox** so the workflow can download the MNC conservancy boundary and parcels files at runtime
+![Livestock predation tables from the mock test case](resources/preview-tables.png)
 
----
+## Requirements
 
-## Step-by-Step Configuration
+- An EarthRanger data source for Mara North Conservancy, with read access to these event types:
+  `mobile_boma_rep`, `cattle_count`, `livestock_predation_rep` and `illegal_grazing_rep`.
 
-### Step 1 — Add the Workflow Template
+The conservancy boundaries, grazing zones and parcels ship with the workflow, so nothing is
+downloaded besides the events and the map tiles.
 
-In the Ecoscope app, navigate to the **Workflow Templates** tab and click **Add Workflow Template** (top-right). In the **Github Link** field that appears, paste the repository URL:
+## Quick start
 
+1. In Ecoscope, add this repository as a workflow template:
+   `https://github.com/wildlife-dynamics/mnc-livestock-report.git`
+2. Open **MNC Livestock Report** and fill in the form:
+
+   | Card | Field | What to enter |
+   |---|---|---|
+   | Workflow Details | Workflow Name *(required)* | A name for this run, e.g. `Livestock report, October 2026` |
+   | | Workflow Description | Optional notes |
+   | Time Range | Since, Until *(required)* | The first and last day to report on |
+   | | Timezone | Africa/Nairobi. Dates are counted in this time zone; left empty, in UTC |
+   | Connect to EarthRanger | Data Source *(required)* | Your Mara North EarthRanger data source |
+
+3. Click **Submit**.
+
+The [User Guide](https://wildlife-dynamics.github.io/mnc-livestock-report/user-guide.html) has
+each step in detail and explains every map and table.
+
+## How the numbers are worked out
+
+1. Load the Mara North conservancies, their grazing zones and the parcels across the river, which
+   ship with `ecoscope-workflows-ext-mnc`.
+2. Fetch the four event types in the time range, in every state (new, active, resolved),
+   including events without a location. Form fields are named by their titles on the EarthRanger
+   form and choices by their names (`process_events_details`).
+3. **Mobile boma:** boma moves per day, each event counted once.
+4. **Cattle counts:** one row per count. `Zone 1` and `Zone 2/3` are the cattle in that zone's
+   mobile bomas, `Zone 4` the cattle in Zone 4; the form's "outside mobile boma" counts are not
+   read. A zone left empty, or with text that isn't a number, stays blank, and so does that row's
+   `Total`. A count sent twice shows twice.
+5. **Livestock predation:** a species or predator left empty is *Unknown*, and so is a predator
+   recorded as "Other (specify in comments)". Species are capitalised (`cattle` and `Cattle` are
+   one species). "Total livestock affected" is typed by hand on the form: anything that isn't a
+   number ("none", "O", empty) counts as 0. Colours go to the species in alphabetical order, with
+   Unknown always grey.
+6. **Illegal grazing:** reports per day, each event counted once.
+
+## Development
+
+The workflow package (`ecoscope-workflows-livestock-monitoring-workflow/`) is generated from
+[`spec.yaml`](spec.yaml). After editing the spec, recompile and commit the result:
+
+```bash
+pixi run --manifest-path pixi.toml --locked bash -c "./dev/recompile.sh --update"
 ```
-https://github.com/wildlife-dynamics/mnc-livestock-report.git
+
+It runs on `ecoscope-platform` 2.52.0, `ecoscope-workflows-ext-custom` 0.4.2 (the whole numbers,
+the colours and the PNG export) and `ecoscope-workflows-ext-mnc` 2.0.0 (the map layers and the
+grazing zone legend). `pydeck` is listed in the spec only so that ext-custom's copy comes from
+conda-forge.
+
+### Test cases
+
+[`test-cases.yaml`](test-cases.yaml) has three:
+
+- **`mock`**: offline, no EarthRanger. It replays made-up boma moves, cattle counts, attacks and
+  illegal grazing from `dev/mock-io/`, written by
+  [`dev/fixtures/build_mock_fixtures.py`](dev/fixtures/build_mock_fixtures.py) (seeded; July to
+  September 2026). It includes the awkward cases of the real forms: a count sent twice, an empty
+  zone, "none" typed as a number, and events without a location.
+- **`mock-utc`**: the same data with no time zone (UTC dates).
+- **`mnc-live`**: the real events, through a data source named `mnc`. For checks on your own
+  machine only.
+
+CI runs the two mock cases on Linux, macOS and Windows.
+
+```bash
+bash dev/pytest-cli.sh livestock_monitoring --all --mock-only
+# rebuild the made-up events
+pixi run --manifest-path ecoscope-workflows-livestock-monitoring-workflow/pixi.toml \
+    python dev/fixtures/build_mock_fixtures.py
 ```
 
-Then click **Add Template** to register the template.
+The thumbnail (`resources/thumbnail.png`), the catalog preview images (`resources/preview-*.png`)
+and the images in `docs/assets/` are drawn by
+[`dev/thumbnail/make_thumbnail.py`](dev/thumbnail/make_thumbnail.py). The maps run the spec's own
+steps on the made-up events, moved onto the Mara census blocks of the MEP-DEV test EarthRanger,
+with four made-up grazing zones; no image shows Mara North's boundaries, zones, parcels or events.
+The tables come from the `mock` case, so run that first:
 
----
+```bash
+bash dev/pytest-cli.sh livestock_monitoring --case mock --mock-only
+pixi run --manifest-path ecoscope-workflows-livestock-monitoring-workflow/pixi.toml \
+    python dev/thumbnail/make_thumbnail.py
+```
 
-### Step 2 — Configure the EarthRanger Connection
+## License
 
-Navigate to **Data Sources** and click **Connect**. The **Connect Ecoscope to EarthRanger** dialog will open. Fill in the form:
-
-| Field | Description |
-|-------|-------------|
-| Data Source Name | A label to identify this connection (e.g. `Mara North Conservancy`) |
-| EarthRanger URL | Your instance URL (e.g. `your-site.pamdas.org`) |
-| EarthRanger Username | Your EarthRanger username |
-| EarthRanger Password | Your EarthRanger password |
-
-> **Important:** Credentials entered here are **not** validated during setup. Any authentication errors will only appear when the workflow runs.
-
-Click **Connect** to save the data source.
-
----
-
-### Step 3 — Select the Workflow
-
-Go back to **Workflow Templates**. The newly added template appears as the **livestock_monitoring** card (showing the source repository URL). Click the card to open the workflow configuration form.
-
----
-
-### Step 4 — Configure Workflow Details, Time Range, and EarthRanger Connection
-
-The configuration form is divided into three sections, each highlighted in the left-hand navigation panel.
-
-**Set Workflow Details**
-
-| Field | Description |
-|-------|-------------|
-| Workflow Name | A short name to identify this run (required) |
-| Workflow Description | Optional notes to differentiate this run from others (e.g. reporting month or site) |
-
-**Time Range**
-
-| Field | Description |
-|-------|-------------|
-| Timezone | Select the local timezone (e.g. `Africa/Nairobi (UTC+03:00)`) |
-| Since | Start date and time — all livestock events from this point are fetched |
-| Until | End date and time of the analysis window |
-
-**Connect to EarthRanger**
-
-Select the EarthRanger data source configured in Step 2 from the **Data Source** dropdown (e.g. `Mara North Conservancy`).
-
-Once all three sections are filled, click **Submit** to start the workflow.
-
----
-
-## Running the Workflow
-
-Once submitted, the runner will:
-
-1. Download the MNC community conservancy boundary and parcels files from Dropbox; fix any invalid geometries in the boundary file; build the shared map base layers — a conservancy boundary outline, colour-coded grazing zones (colours and legend generated automatically from the zone names), and a parcels layer.
-2. Fetch `mobile_boma_rep`, `cattle_count`, `livestock_predation_rep`, and `illegal_grazing_rep` events for the analysis period from EarthRanger as point geometries; extract the date from each event's timestamp; add a temporal index.
-3. **Mobile Boma branch** — filter `mobile_boma_rep` events; process and flatten event details; retain key fields (date, event type, location, boma zone, boma status, relocation date and reason); count unique boma events per day; save as `mobile_boma_movement_summary_table.csv`; draw a point map over the shared base layers, save as `boma_movement_map.html`/`.png`, and add it to the dashboard.
-4. **Cattle Count branch** — filter `cattle_count` events; process and flatten event details; retain cattle counts per zone (Zone 1, Zone 2/3, Zone 4); convert the counts to numeric and compute the total itself by summing the three zones; rename columns to display-friendly headers; save as `total_cattle_count_summary_table.csv`; add it to the dashboard as an interactive table widget.
-5. **Livestock Predation branch** — filter `livestock_predation_rep` events; process and flatten event details; capitalise the livestock species field for consistent grouping; draw a point map coloured by livestock species over the shared base layers, save as `livestock_predation_events.html`/`.png`, and add it to the dashboard. Separately, count unique predation events per day, rename to display headers, and save as `total_livestock_predation_summary_table.csv`, also added to the dashboard as a table widget. Separately again, produce a detailed record-level table (species, suspected predator — nulls and "Other" values replaced with Unknown — and animals affected), saved as `livestock_predation_summary_table.csv` (CSV only, no dashboard widget).
-6. **Illegal Grazing branch** — filter `illegal_grazing_rep` events; process and flatten event details; retain herd zone, landowner, and action taken; draw a point map over the shared base layers (now including the parcels layer), save as `illegal_grazing_map.html`/`.png`, and add it to the dashboard.
-7. Assemble the dashboard, combining workflow details, time range, groupers, and the five widgets above (three maps, two summary tables).
-8. Save all outputs to the directory specified by `ECOSCOPE_WORKFLOWS_RESULTS`.
-
-> All three maps now frame themselves to the extent of the Mara North Conservancy boundary, so they share a consistent view — previously the livestock predation map used a fixed, hand-picked coordinate and zoom level.
-
-> Steps are automatically skipped if their input data is empty or an upstream step was skipped, so a run with no events of a given type will simply omit that branch's output rather than failing.
-
----
-
-## Output Files
-
-All outputs are written to `$ECOSCOPE_WORKFLOWS_RESULTS/`.
-
-### CSV Tables
-
-| File | Description |
-|------|-------------|
-| `mobile_boma_movement_summary_table.csv` | Daily unique boma event count (`date`, `boma_events`) |
-| `total_cattle_count_summary_table.csv` | Cattle counts per date by zone (`Date`, `Zone 1`, `Zone 2/3`, `Zone 4`, `Total`) |
-| `total_livestock_predation_summary_table.csv` | Daily unique predation event count (`Date`, `Livestock Predation Events`) |
-| `livestock_predation_summary_table.csv` | Detailed predation records: `date`, `livestock_species`, `suspected_predator`, `total_livestock_affected` |
-
-### Maps
-
-| File | Description |
-|------|-------------|
-| `boma_movement_map.html` / `.png` | Mobile boma locations over grazing zones, parcels, and the conservancy boundary |
-| `livestock_predation_events.html` / `.png` | Predation incident locations over the same base layers, coloured by livestock species |
-| `illegal_grazing_map.html` / `.png` | Illegal grazing locations over the same base layers |
-
-### Dashboard
-
-The workflow run also produces a dashboard, viewable in the workflow runner, with one interactive widget per map and per count-summary table:
-
-| Widget | Type | Source |
-|--------|------|--------|
-| Mobile Boma Movement Map | Map | `boma_movement_map.html` |
-| Livestock Predation Events Map | Map | `livestock_predation_events.html` |
-| Illegal Grazing Events Map | Map | `illegal_grazing_map.html` |
-| Total Cattle Count Summary | Table | `total_cattle_count_summary_table.csv` |
-| Livestock Predation Summary | Table | `total_livestock_predation_summary_table.csv` (the daily event **count**, not the detailed `livestock_predation_summary_table.csv`, which has no dashboard widget) |
+[BSD 3-Clause](LICENSE)
