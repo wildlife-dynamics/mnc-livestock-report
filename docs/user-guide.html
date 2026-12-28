@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>User Guide — MNC Livestock Report</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">MNC Livestock Report</a>
+      <nav>
+        <a href="index.html">Overview</a>
+        <a href="user-guide.html" class="active">User Guide</a>
+        <a href="troubleshooting.html">Troubleshooting</a>
+        <a href="https://github.com/wildlife-dynamics/mnc-livestock-report">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>User Guide</h1>
+    <p class="lede">How to add the MNC Livestock Report workflow to Ecoscope, fill in its form, run it, and read and download what it produces.</p>
+
+    <h2 id="need">What you need</h2>
+    <ul>
+      <li>An <strong>EarthRanger data source</strong> for Mara North Conservancy in Ecoscope, with an account that can read the four event types listed under <a href="#events">The events it reads</a>.</li>
+    </ul>
+
+    <h2 id="load">1. Add the workflow</h2>
+    <p>In Ecoscope, go to <strong>Workflow Templates</strong>, click <strong>Add Workflow Template</strong>, paste this repository's address into <strong>Github Link</strong> and click <strong>Add Template</strong>:</p>
+    <pre><code>https://github.com/wildlife-dynamics/mnc-livestock-report.git</code></pre>
+    <p>The template appears in the list as <strong>MNC Livestock Report</strong>. Click its card to open the form.</p>
+
+    <h3 id="connection">If you have no EarthRanger data source yet</h3>
+    <p>Go to <strong>Data Sources</strong>, click <strong>Connect</strong> and choose <strong>EarthRanger</strong>:</p>
+    <table>
+      <thead><tr><th>Field</th><th>What to enter</th></tr></thead>
+      <tbody>
+        <tr><td>Data Source Name</td><td>A name you will recognise, e.g. <code>Mara North Conservancy</code></td></tr>
+        <tr><td>EarthRanger URL</td><td>The site's address, e.g. <code>your-site.pamdas.org</code></td></tr>
+        <tr><td>EarthRanger Username</td><td>Your EarthRanger username</td></tr>
+        <tr><td>EarthRanger Password</td><td>Your EarthRanger password</td></tr>
+      </tbody>
+    </table>
+    <p class="note">The username and password are not checked when you save them. A wrong password shows up as an error when the workflow runs.</p>
+
+    <h2 id="configure">2. Fill in the form</h2>
+    <p>The form has three cards. Fields marked <em>required</em> must be filled in.</p>
+
+    <h3 id="workflow-details">Workflow Details</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Workflow Name <em>(required)</em></td><td>A name for this run, shown at the top of the dashboard, e.g. <code>Livestock report, October 2026</code>.</td><td>&mdash;</td></tr>
+        <tr><td>Workflow Description</td><td>Optional notes, shown under the name.</td><td>empty</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="time-range">Time Range</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Since <em>(required)</em></td><td>The start of the period to report on.</td><td>&mdash;</td></tr>
+        <tr><td>Until <em>(required)</em></td><td>The end of the period.</td><td>&mdash;</td></tr>
+        <tr><td>Timezone</td><td>Choose <code>Africa/Nairobi</code>. The dates in the tables are counted in this time zone. Left empty, they are counted in UTC (03:00 to 03:00 Nairobi time).</td><td>empty (UTC)</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="connect-er">Connect to EarthRanger</h3>
+    <table>
+      <thead><tr><th>Field</th><th>Description</th><th>Default</th></tr></thead>
+      <tbody>
+        <tr><td>Data Source <em>(required)</em></td><td>Your Mara North EarthRanger data source, from the list of the data sources you have set up.</td><td>&mdash;</td></tr>
+      </tbody>
+    </table>
+
+    <h2 id="run">3. Run it</h2>
+    <p>Click <strong>Submit</strong>. The workflow then:</p>
+    <ol>
+      <li>Loads the Mara North conservancies, their grazing zones and the parcels across the river, which come with the workflow.</li>
+      <li>Fetches the four livestock event types in the time range, in every state (new, active and resolved), including events without a location, and reads their form fields by the titles on the EarthRanger forms.</li>
+      <li>Splits them by event type, tidies the fields (see <a href="#cleaning">How the fields are tidied</a>), and counts them per day.</li>
+      <li>Saves each table as a CSV, draws the maps, saves each as HTML and PNG, and builds the dashboard.</li>
+    </ol>
+
+    <h3 id="events">The events it reads</h3>
+    <table>
+      <thead><tr><th>Section</th><th>EarthRanger event type</th></tr></thead>
+      <tbody>
+        <tr><td>Mobile boma movements</td><td><code>mobile_boma_rep</code></td></tr>
+        <tr><td>Cattle counts</td><td><code>cattle_count</code></td></tr>
+        <tr><td>Livestock predation</td><td><code>livestock_predation_rep</code></td></tr>
+        <tr><td>Illegal grazing</td><td><code>illegal_grazing_rep</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="cleaning">How the fields are tidied</h3>
+    <ul>
+      <li><strong>Cattle counts</strong>: <em>Zone 1</em> and <em>Zone 2/3</em> are the form's counts of cattle in that zone's mobile bomas, and <em>Zone 4</em> its count for Zone 4. The form's "outside mobile boma" counts are not read. A zone left empty, or holding text that isn't a number, stays blank rather than 0, and so does that count's <em>Total</em>.</li>
+      <li><strong>Livestock affected</strong> is typed by hand on the predation form. Anything that isn't a number, such as "none", "O" or an empty field, counts as 0.</li>
+      <li>A <strong>livestock species</strong> or <strong>suspected predator</strong> left empty is <em>Unknown</em>, and so is a predator recorded as <em>Other (specify in comments)</em>. Species are capitalised, so <code>cattle</code> and <code>Cattle</code> count as one.</li>
+      <li>The <strong>per day</strong> tables count each event once on the day it was recorded, in the form's time zone.</li>
+    </ul>
+
+    <h2 id="results">4. Read the results</h2>
+    <figure>
+      <img src="assets/predation-map.png" alt="Livestock predation map: points coloured by livestock species over four shaded grazing zones on satellite imagery" />
+      <figcaption>The livestock predation map, from made-up events drawn on a Mara census block from a test EarthRanger site with made-up grazing zones, not on Mara North's boundaries.</figcaption>
+    </figure>
+    <p>Every map shows, on satellite imagery with place names, the conservancy boundaries in white, the grazing zones shaded from light green (Zone 1) to dark blue (the Conservancy Herd Zone), and the parcels across the river in yellow. It opens on Mara North. Hover over a point to see its details.</p>
+
+    <h3 id="boma">Mobile boma movements</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Mobile Boma Movements Map</td><td>Each boma move as an orange point. Hover for its date, mobile boma zone and reason for relocation.</td></tr>
+        <tr><td>Mobile Boma Movements per Day</td><td><strong>Boma Movements</strong> per day.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="cattle">Cattle counts</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Cattle Counts</td><td>One row per count: <strong>Date</strong>, <strong>Zone 1</strong>, <strong>Zone 2/3</strong>, <strong>Zone 4</strong> and their <strong>Total</strong>. A count sent twice shows twice.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="predation">Livestock predation</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Livestock Predation Map</td><td>Each attack coloured by livestock species. Colours are given in alphabetical order; Unknown is always grey. Hover for its date, species, suspected predator and livestock affected.</td></tr>
+        <tr><td>Livestock Predation per Day</td><td><strong>Predation Events</strong> and <strong>Livestock Affected</strong> per day.</td></tr>
+        <tr><td>Livestock Predation Events</td><td>One row per attack: <strong>Date</strong>, <strong>Livestock Species</strong>, <strong>Suspected Predator</strong> and <strong>Livestock Affected</strong>.</td></tr>
+      </tbody>
+    </table>
+
+    <h3 id="grazing">Illegal grazing</h3>
+    <table>
+      <thead><tr><th>Widget</th><th>What it shows</th></tr></thead>
+      <tbody>
+        <tr><td>Illegal Grazing Map</td><td>Each report as a red point. Hover for its date, herd zone, landowner and action taken.</td></tr>
+        <tr><td>Illegal Grazing per Day</td><td><strong>Illegal Grazing Events</strong> per day.</td></tr>
+      </tbody>
+    </table>
+    <figure>
+      <img src="assets/summary-tables.png" alt="Livestock Predation Events and Livestock Predation per Day tables" />
+      <figcaption>Livestock Predation Events and Livestock Predation per Day, from the workflow's test data: made-up events.</figcaption>
+    </figure>
+    <p>Every table can be sorted by clicking a column heading and filtered from the heading's menu. Events without a location count in the tables and are left off the maps.</p>
+
+    <h2 id="downloads">5. Download the tables and maps</h2>
+    <p>There are two ways to take the results away:</p>
+    <ul>
+      <li><strong>From a table:</strong> each table has a download button in its widget, which saves the table as a CSV.</li>
+      <li><strong>From the Files list:</strong> the dashboard lists every table as a CSV and every map as a PNG image, in the same order as the dashboard. Click a file to download it.</li>
+    </ul>
+    <table>
+      <thead><tr><th>File</th><th>Contents</th></tr></thead>
+      <tbody>
+        <tr><td><code>mobile_boma_map.png</code></td><td>Mobile Boma Movements Map</td></tr>
+        <tr><td><code>mobile_boma_movements_per_day.csv</code></td><td><code>Date</code>, <code>Boma Movements</code></td></tr>
+        <tr><td><code>cattle_counts.csv</code></td><td><code>Date</code>, <code>Zone 1</code>, <code>Zone 2/3</code>, <code>Zone 4</code>, <code>Total</code></td></tr>
+        <tr><td><code>livestock_predation_map.png</code></td><td>Livestock Predation Map</td></tr>
+        <tr><td><code>livestock_predation_per_day.csv</code></td><td><code>Date</code>, <code>Predation Events</code>, <code>Livestock Affected</code></td></tr>
+        <tr><td><code>livestock_predation_events.csv</code></td><td><code>Date</code>, <code>Livestock Species</code>, <code>Suspected Predator</code>, <code>Livestock Affected</code></td></tr>
+        <tr><td><code>illegal_grazing_map.png</code></td><td>Illegal Grazing Map</td></tr>
+        <tr><td><code>illegal_grazing_per_day.csv</code></td><td><code>Date</code>, <code>Illegal Grazing Events</code></td></tr>
+      </tbody>
+    </table>
+    <p>The run's results folder also has each map and table as an HTML file. An event type with nothing recorded in the period leaves its widgets empty.</p>
+
+    <h2 id="problems">6. If something goes wrong</h2>
+    <p>See <a href="troubleshooting.html">Troubleshooting</a> for empty sections, numbers that don't match and failed runs.</p>
+  </main>
+
+  <footer class="site-footer">
+    <p>MNC Livestock Report &middot; <a href="https://github.com/wildlife-dynamics/mnc-livestock-report">wildlife-dynamics/mnc-livestock-report</a> on GitHub</p>
+  </footer>
+</body>
+</html>

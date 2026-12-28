@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Troubleshooting — MNC Livestock Report</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="bar">
+      <a class="brand" href="index.html">MNC Livestock Report</a>
+      <nav>
+        <a href="index.html">Overview</a>
+        <a href="user-guide.html">User Guide</a>
+        <a href="troubleshooting.html" class="active">Troubleshooting</a>
+        <a href="https://github.com/wildlife-dynamics/mnc-livestock-report">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Troubleshooting</h1>
+    <p class="lede">Problems you may meet when running or changing the MNC Livestock Report workflow, and what to do about each. If yours is not here, open an issue on <a href="https://github.com/wildlife-dynamics/mnc-livestock-report/issues">GitHub</a>.</p>
+
+    <h2>Running the workflow</h2>
+
+    <div class="error-block">
+      <p class="symptom">The run fails with an EarthRanger error, or times out</p>
+      <p>Check the data source's address, username and password (see <a href="user-guide.html#connection">the User Guide</a>), and that you can sign in to the same EarthRanger site in a browser with them. Passwords are not checked when a data source is saved, so a wrong one only shows up when a workflow runs. The account also needs permission to read the four livestock event types.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A section of the dashboard is empty</p>
+      <p>Nothing of that kind was recorded in the time range, or the account can't read that event type. The other sections still run. Mobile boma moves in particular are rare: some months have none.</p>
+    </div>
+
+    <h2>Reading the results</h2>
+
+    <div class="error-block">
+      <p class="symptom">A table has more events than its map</p>
+      <p>Events without a location count in the tables but can't be drawn. Add the location to the event in EarthRanger to put it on the map.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A cattle count's Total is blank</p>
+      <p>One of its zones was left empty, or holds text that isn't a number, so the total can't be added up. The other zones still show. Fill in the zone in EarthRanger (0 if there were no cattle) to get a total.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">The cattle counts look lower than the form's figures</p>
+      <p>Zone 1 and Zone 2/3 are the cattle in those zones' mobile bomas. The form's "outside mobile boma" counts are not part of the table.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">The same cattle count shows twice</p>
+      <p>It was sent twice from the field. Both rows are kept, as in EarthRanger; resolve or delete the duplicate event there.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">An attack shows 0 livestock affected</p>
+      <p>"Total livestock affected" was left empty or typed as words ("none", "O") on the form; anything that isn't a number counts as 0. Correct the event in EarthRanger to count it.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A species or predator is "Unknown"</p>
+      <p>The field was left empty on the form, or (for the predator) answered "Other (specify in comments)". The name in the comment is not read. Correct the event in EarthRanger to place it.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A species' colour changed from last month's report</p>
+      <p>Colours are given to the species seen in the period, in alphabetical order. When a species appears for the first time, or one is not seen at all, the colours after it in the alphabet shift. Read the legend on the map.</p>
+    </div>
+
+    <h2>Changing the workflow</h2>
+    <p>These apply when you edit <code>spec.yaml</code> or <code>test-cases.yaml</code> and open a pull request.</p>
+
+    <div class="error-block">
+      <p class="symptom"><code>Generated files differ from committed files</code></p>
+      <p>The generated package is out of step with <code>spec.yaml</code>. Recompile and commit the result:</p>
+      <pre><code>pixi run --manifest-path pixi.toml --locked bash -c "./dev/recompile.sh --update"</code></pre>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom"><code>VERSION.yaml (...) must be greater than main branch (...)</code></p>
+      <p>Raise the version in <code>ecoscope-workflows-livestock-monitoring-workflow/VERSION.yaml</code> above the one on <code>main</code>. <code>--update</code> raises it on every compile; check it before committing so one change is one version.</p>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom"><code>lock file not up-to-date with the workspace</code></p>
+      <p>CI runs pixi 0.80. A newer pixi rewrites <code>pixi.lock</code> in a way 0.80 rejects. Lock with the same version:</p>
+      <pre><code>pixi exec --spec "pixi==0.80.0" -- pixi lock --manifest-path pixi.toml</code></pre>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">The <code>mock</code> case fails with "mock data missing"</p>
+      <p>The made-up events are read from <code>dev/mock-io/</code>. Rebuild them:</p>
+      <pre><code>pixi run --manifest-path ecoscope-workflows-livestock-monitoring-workflow/pixi.toml \
+    python dev/fixtures/build_mock_fixtures.py</code></pre>
+    </div>
+
+    <div class="error-block">
+      <p class="symptom">A case passes locally but CI skips it</p>
+      <p>CI runs the mock cases only (<code>--mock-only</code>), on Linux, macOS and Windows; it holds no EarthRanger credentials. The <code>mnc-live</code> case reads Mara North's real events and is for checks on your own machine.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>MNC Livestock Report &middot; <a href="https://github.com/wildlife-dynamics/mnc-livestock-report">wildlife-dynamics/mnc-livestock-report</a> on GitHub</p>
+  </footer>
+</body>
+</html>

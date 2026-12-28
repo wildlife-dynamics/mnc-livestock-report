@@ -2,95 +2,90 @@
 import os
 from typing import Any
 
+from ecoscope.platform.tasks.analysis import (
+    apply_arithmetic_operation_over_rows as apply_arithmetic_operation_over_rows,
+)
 from ecoscope.platform.tasks.analysis import summarize_df as summarize_df
 from ecoscope.platform.tasks.config import set_workflow_details as set_workflow_details
+from ecoscope.platform.tasks.filter import (
+    get_timezone_from_time_range as get_timezone_from_time_range,
+)
 from ecoscope.platform.tasks.filter import set_time_range as set_time_range
 from ecoscope.platform.tasks.groupby import set_groupers as set_groupers
 from ecoscope.platform.tasks.io import get_events as get_events
 from ecoscope.platform.tasks.io import persist_df as persist_df
 from ecoscope.platform.tasks.io import persist_text as persist_text
+from ecoscope.platform.tasks.io import process_events_details as process_events_details
 from ecoscope.platform.tasks.io import set_er_connection as set_er_connection
+from ecoscope.platform.tasks.results import (
+    create_files_single_view as create_files_single_view,
+)
+from ecoscope.platform.tasks.results import create_geojson_layer as create_geojson_layer
 from ecoscope.platform.tasks.results import (
     create_map_widget_single_view as create_map_widget_single_view,
 )
 from ecoscope.platform.tasks.results import (
+    create_scatterplot_layer as create_scatterplot_layer,
+)
+from ecoscope.platform.tasks.results import (
     create_table_widget_single_view as create_table_widget_single_view,
 )
+from ecoscope.platform.tasks.results import draw_map as draw_map
 from ecoscope.platform.tasks.results import draw_table as draw_table
 from ecoscope.platform.tasks.results import gather_dashboard as gather_dashboard
+from ecoscope.platform.tasks.results import set_base_maps as set_base_maps
 from ecoscope.platform.tasks.skip import (
     any_dependency_skipped as any_dependency_skipped,
 )
 from ecoscope.platform.tasks.skip import any_is_empty_df as any_is_empty_df
 from ecoscope.platform.tasks.skip import never as never
-from ecoscope.platform.tasks.transformation import (
-    add_temporal_index as add_temporal_index,
-)
 from ecoscope.platform.tasks.transformation import apply_color_map as apply_color_map
 from ecoscope.platform.tasks.transformation import (
-    convert_column_values_to_numeric as convert_column_values_to_numeric,
+    convert_values_to_timezone as convert_values_to_timezone,
 )
 from ecoscope.platform.tasks.transformation import (
-    extract_column_as_type as extract_column_as_type,
+    decompose_datetime as decompose_datetime,
 )
+from ecoscope.platform.tasks.transformation import (
+    drop_column_prefix as drop_column_prefix,
+)
+from ecoscope.platform.tasks.transformation import (
+    drop_null_geometry as drop_null_geometry,
+)
+from ecoscope.platform.tasks.transformation import fill_na as fill_na
 from ecoscope.platform.tasks.transformation import filter_df as filter_df
 from ecoscope.platform.tasks.transformation import map_columns as map_columns
 from ecoscope.platform.tasks.transformation import (
     normalize_json_column as normalize_json_column,
 )
+from ecoscope.platform.tasks.transformation import sort_values as sort_values
 from ecoscope_workflows_ext_custom.tasks.io import html_to_png as html_to_png
 from ecoscope_workflows_ext_custom.tasks.io import load_df as load_df
-from ecoscope_workflows_ext_custom.tasks.io import (
-    process_events_details as process_events_details,
+from ecoscope_workflows_ext_custom.tasks.results import (
+    combine_map_layers_pydeck as combine_map_layers_pydeck,
 )
 from ecoscope_workflows_ext_custom.tasks.results import (
-    create_geojson_layer as create_geojson_layer_1,
+    view_state_from_gdf_pydeck as view_state_from_gdf_pydeck,
 )
-from ecoscope_workflows_ext_custom.tasks.results import (
-    create_scatterplot_layer as create_scatterplot_layer_1,
-)
-from ecoscope_workflows_ext_custom.tasks.results import draw_map as draw_map_1
-from ecoscope_workflows_ext_custom.tasks.results import (
-    set_base_maps_pydeck as set_base_maps_pydeck,
+from ecoscope_workflows_ext_custom.tasks.spatial_ops import envelope_gdf as envelope_gdf
+from ecoscope_workflows_ext_custom.tasks.spatial_ops import (
+    fix_invalid_geometries as fix_invalid_geometries,
 )
 from ecoscope_workflows_ext_custom.tasks.transformation import (
-    drop_column_prefix as drop_column_prefix,
-)
-from ecoscope_workflows_ext_custom.tasks.transformation import (
-    drop_null_geometry as drop_null_geometry_1,
+    convert_columns_to_int as convert_columns_to_int,
 )
 from ecoscope_workflows_ext_custom.tasks.transformation import (
     format_text_column as format_text_column,
 )
-from ecoscope_workflows_ext_mnc.tasks.aggregation import (
-    apply_arithmetic_operation_over_rows as apply_arithmetic_operation_over_rows_1,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
-    build_legend_values_from_column as build_legend_values_from_column,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
-    convert_columns_to_int as convert_columns_to_int,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
-    fill_missing_values as fill_missing_values,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
-    fix_invalid_geometries as fix_invalid_geometries,
-)
-from ecoscope_workflows_ext_mnc.tasks.transformation import (
+from ecoscope_workflows_ext_custom.tasks.transformation import (
     replace_column_values as replace_column_values,
 )
-from ecoscope_workflows_ext_ste.tasks.io import (
-    fetch_and_persist_file as fetch_and_persist_file,
+from ecoscope_workflows_ext_custom.tasks.transformation import (
+    set_index_column as set_index_column,
 )
-from ecoscope_workflows_ext_ste.tasks.spatial_operations import (
-    combine_deckgl_map_layers as combine_deckgl_map_layers,
-)
-from ecoscope_workflows_ext_ste.tasks.spatial_operations import (
-    compute_view_state_from_gdf as compute_view_state_from_gdf,
-)
-from ecoscope_workflows_ext_ste.tasks.spatial_operations import (
-    envelope_gdf as envelope_gdf,
+from ecoscope_workflows_ext_mnc.tasks.io import load_mnc_file as load_mnc_file
+from ecoscope_workflows_ext_mnc.tasks.transformation import (
+    build_legend_values_from_column as build_legend_values_from_column,
 )
 from wt_contracts import validate as _validate
 from wt_task import task
@@ -107,7 +102,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("workflow_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -115,6 +109,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("workflow_details") or {}))
         .call()
     )
@@ -124,7 +119,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("time_range")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -132,7 +126,8 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(**(params.get("time_range") or {}))
+        .with_tracing()
+        .partial(time_format="%d %b %Y %H:%M:%S", **(params.get("time_range") or {}))
         .call()
     )
 
@@ -141,7 +136,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("groupers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -149,6 +143,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(groupers=[], **(params.get("groupers") or {}))
         .call()
     )
@@ -158,7 +153,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("er_client_name")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -166,16 +160,16 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(**(params.get("er_client_name") or {}))
         .call()
     )
 
     configure_base_maps = (
-        task(set_base_maps_pydeck)
+        task(set_base_maps)
         .validate()
         .set_task_instance_id("configure_base_maps")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -183,16 +177,17 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             base_maps=[
                 {
-                    "url": "https://server.arcgisonline.com/arcgis/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}",
-                    "opacity": 0.8,
+                    "url": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+                    "opacity": 1,
                     "max_zoom": 20,
                 },
                 {
-                    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places_Alternate/MapServer/tile/{z}/{y}/{x}",
-                    "opacity": 0.35,
+                    "url": "https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+                    "opacity": 1,
                     "max_zoom": 20,
                 },
             ],
@@ -201,12 +196,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    persist_mnc_gpkg = (
-        task(fetch_and_persist_file)
+    conservancies_file = (
+        task(load_mnc_file)
         .validate()
-        .set_task_instance_id("persist_mnc_gpkg")
+        .set_task_instance_id("conservancies_file")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -214,23 +208,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            url="https://www.dropbox.com/scl/fi/14rcy4lkwp7xgewj3xf7k/mnc_conservancy.gpkg?rlkey=mtqo7ivxrnvjonm2z1zez6h6f&st=gtdi4vv0&dl=0",
-            output_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            overwrite_existing=False,
-            retries=3,
-            unzip=False,
-            **(params.get("persist_mnc_gpkg") or {}),
+            filename="mnc_conservancy.gpkg", **(params.get("conservancies_file") or {})
         )
         .call()
     )
 
-    download_mnc_parcels = (
-        task(fetch_and_persist_file)
+    parcels_file = (
+        task(load_mnc_file)
         .validate()
-        .set_task_instance_id("download_mnc_parcels")
+        .set_task_instance_id("parcels_file")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -238,23 +227,19 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            url="https://www.dropbox.com/scl/fi/33rdzy896rh91gtkfs2j3/mnc_across_the_river_parcels.gpkg?rlkey=xima1v0rozc0h9h78esfogx6q&st=o3gkk5p1&dl=0",
-            output_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            overwrite_existing=False,
-            retries=3,
-            unzip=False,
-            **(params.get("download_mnc_parcels") or {}),
+            filename="mnc_across_the_river_parcels.gpkg",
+            **(params.get("parcels_file") or {}),
         )
         .call()
     )
 
-    load_comm_shp = (
+    load_conservancies = (
         task(load_df)
         .validate()
-        .set_task_instance_id("load_comm_shp")
+        .set_task_instance_id("load_conservancies")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -262,21 +247,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            file_path=persist_mnc_gpkg,
+            file_path=conservancies_file,
             layer=None,
             deserialize_json=False,
-            **(params.get("load_comm_shp") or {}),
+            **(params.get("load_conservancies") or {}),
         )
         .call()
     )
 
-    fix_comm_geom = (
+    del conservancies_file
+
+    fix_conservancies = (
         task(fix_invalid_geometries)
         .validate()
-        .set_task_instance_id("fix_comm_geom")
+        .set_task_instance_id("fix_conservancies")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -284,16 +271,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(gdf=load_comm_shp, **(params.get("fix_comm_geom") or {}))
+        .with_tracing()
+        .partial(
+            gdf=load_conservancies,
+            keep_geometry_type=True,
+            **(params.get("fix_conservancies") or {}),
+        )
         .call()
     )
+
+    del load_conservancies
 
     filter_conservancy_boundary = (
         task(filter_df)
         .validate()
         .set_task_instance_id("filter_conservancy_boundary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -301,23 +294,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fix_comm_geom,
+            df=fix_conservancies,
             column_name="grazing_zone",
             op="equal",
             value="Conservancy",
+            values=None,
             reset_index=True,
             **(params.get("filter_conservancy_boundary") or {}),
         )
         .call()
     )
 
-    filter_mara_north = (
-        task(filter_df)
+    name_conservancy_boundary = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("filter_mara_north")
+        .set_task_instance_id("name_conservancy_boundary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -325,11 +319,40 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fix_comm_geom,
+            df=filter_conservancy_boundary,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={"name": "Conservancy"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("name_conservancy_boundary") or {}),
+        )
+        .call()
+    )
+
+    del filter_conservancy_boundary
+
+    filter_mara_north = (
+        task(filter_df)
+        .validate()
+        .set_task_instance_id("filter_mara_north")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=fix_conservancies,
             column_name="name",
             op="equal",
             value="Mara North Conservancy",
+            values=None,
             reset_index=True,
             **(params.get("filter_mara_north") or {}),
         )
@@ -341,7 +364,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("filter_grazing_zones")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -349,23 +371,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=fix_comm_geom,
+            df=fix_conservancies,
             column_name="grazing_zone",
             op="ne",
             value="Conservancy",
+            values=None,
             reset_index=True,
             **(params.get("filter_grazing_zones") or {}),
         )
         .call()
     )
 
+    del fix_conservancies
+
     color_grazing_zones = (
         task(apply_color_map)
         .validate()
         .set_task_instance_id("color_grazing_zones")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -373,22 +398,32 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=filter_grazing_zones,
             input_column_name="grazing_zone",
             output_column_name="zone_color",
-            colormap="GnBu",
+            colormap={
+                "Grazing Zone 1": "#ccebc5",
+                "Grazing Zone 2": "#a8ddb5",
+                "Grazing Zone 3": "#7bccc4",
+                "Grazing Zone 4": "#43a2ca",
+                "Conservancy Herd Zone": "#0868ac",
+            },
+            no_data_value=None,
+            no_data_color=None,
             **(params.get("color_grazing_zones") or {}),
         )
         .call()
     )
+
+    del filter_grazing_zones
 
     grazing_zone_legend_values = (
         task(build_legend_values_from_column)
         .validate()
         .set_task_instance_id("grazing_zone_legend_values")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -396,6 +431,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=color_grazing_zones,
             label_column="grazing_zone",
@@ -406,12 +442,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    load_mnc_parcels = (
-        task(load_df)
+    name_grazing_zones = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("load_mnc_parcels")
+        .set_task_instance_id("name_grazing_zones")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -419,21 +454,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            file_path=download_mnc_parcels,
-            layer=None,
-            deserialize_json=False,
-            **(params.get("load_mnc_parcels") or {}),
+            df=color_grazing_zones,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={"grazing_zone": "Grazing Zone", "name": "Block"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("name_grazing_zones") or {}),
         )
         .call()
     )
 
-    create_conservancy_layer = (
-        task(create_geojson_layer_1)
+    del color_grazing_zones
+
+    load_parcels = (
+        task(load_df)
         .validate()
-        .set_task_instance_id("create_conservancy_layer")
+        .set_task_instance_id("load_parcels")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -441,32 +481,86 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            geodataframe=filter_conservancy_boundary,
+            file_path=parcels_file,
+            layer=None,
+            deserialize_json=False,
+            **(params.get("load_parcels") or {}),
+        )
+        .call()
+    )
+
+    del parcels_file
+
+    name_parcels = (
+        task(map_columns)
+        .validate()
+        .set_task_instance_id("name_parcels")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=load_parcels,
+            drop_columns=[],
+            retain_columns=[],
+            rename_columns={"NAME": "Parcel", "LEASE CODE": "Lease Code"},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("name_parcels") or {}),
+        )
+        .call()
+    )
+
+    del load_parcels
+
+    create_conservancy_layer = (
+        task(create_geojson_layer)
+        .validate()
+        .set_task_instance_id("create_conservancy_layer")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=name_conservancy_boundary,
             data_url=None,
             layer_style={
                 "filled": False,
                 "stroked": True,
-                "get_line_color": [169, 169, 169, 255],
-                "get_line_width": 1.75,
+                "get_line_color": [255, 255, 255, 230],
+                "get_line_width": 2,
+                "line_width_units": "pixels",
             },
             legend={
-                "title": "",
-                "values": [{"label": "Conservancy Boundary", "color": "#a9a9a9"}],
-                "sort": None,
-                "label_suffix": None,
+                "title": "Map layers",
+                "values": [{"label": "Conservancy boundary", "color": "#ffffff"}],
             },
+            zoom=False,
+            tooltip_columns=["Conservancy"],
             **(params.get("create_conservancy_layer") or {}),
         )
         .call()
     )
 
+    del name_conservancy_boundary
+
     create_grazing_zones_layer = (
-        task(create_geojson_layer_1)
+        task(create_geojson_layer)
         .validate()
         .set_task_instance_id("create_grazing_zones_layer")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -474,29 +568,34 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            geodataframe=color_grazing_zones,
+            geodataframe=name_grazing_zones,
             data_url=None,
             layer_style={
                 "filled": True,
                 "stroked": True,
-                "opacity": 0.5,
+                "opacity": 0.55,
                 "get_fill_color": "zone_color",
                 "get_line_color": "zone_color",
                 "get_line_width": 1.5,
+                "line_width_units": "pixels",
             },
-            legend={"title": "Map Layers", "values": grazing_zone_legend_values},
+            legend={"title": "Map layers", "values": grazing_zone_legend_values},
+            zoom=False,
+            tooltip_columns=["Grazing Zone", "Block"],
             **(params.get("create_grazing_zones_layer") or {}),
         )
         .call()
     )
 
+    del grazing_zone_legend_values, name_grazing_zones
+
     create_parcels_layer = (
-        task(create_geojson_layer_1)
+        task(create_geojson_layer)
         .validate()
         .set_task_instance_id("create_parcels_layer")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -504,33 +603,84 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            geodataframe=load_mnc_parcels,
+            geodataframe=name_parcels,
             data_url=None,
             layer_style={
                 "filled": True,
                 "stroked": True,
-                "get_fill_color": [189, 183, 107, 60],
-                "get_line_color": [189, 183, 107, 255],
+                "get_fill_color": [240, 228, 140, 70],
+                "get_line_color": [240, 228, 140, 255],
                 "get_line_width": 1.5,
+                "line_width_units": "pixels",
             },
             legend={
-                "title": "",
-                "values": [{"label": "Parcels", "color": "#bdb76b"}],
-                "sort": None,
-                "label_suffix": None,
+                "title": "Map layers",
+                "values": [{"label": "Parcels across the river", "color": "#f0e48c"}],
             },
+            zoom=False,
+            tooltip_columns=["Parcel", "Lease Code"],
             **(params.get("create_parcels_layer") or {}),
         )
         .call()
     )
+
+    del name_parcels
+
+    zoom_to_envelope = (
+        task(envelope_gdf)
+        .validate()
+        .set_task_instance_id("zoom_to_envelope")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            gdf=filter_mara_north,
+            expansion_factor=1.5,
+            **(params.get("zoom_to_envelope") or {}),
+        )
+        .call()
+    )
+
+    del filter_mara_north
+
+    gdf_image_extent = (
+        task(view_state_from_gdf_pydeck)
+        .validate()
+        .set_task_instance_id("gdf_image_extent")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            gdf=zoom_to_envelope,
+            pitch=0,
+            bearing=0,
+            max_zoom=15,
+            **(params.get("gdf_image_extent") or {}),
+        )
+        .call()
+    )
+
+    del zoom_to_envelope
 
     get_events_data = (
         task(get_events)
         .validate()
         .set_task_instance_id("get_events_data")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -538,6 +688,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             client=er_client_name,
             time_range=time_range,
@@ -559,24 +710,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 "livestock_predation_rep",
                 "illegal_grazing_rep",
             ],
-            raise_on_empty=True,
+            raise_on_empty=False,
             include_details=True,
             include_updates=False,
             include_related_events=False,
-            include_null_geometry=False,
+            include_null_geometry=True,
             include_display_values=False,
             force_point_geometry=True,
+            event_states=None,
             **(params.get("get_events_data") or {}),
         )
         .call()
     )
 
-    extract_event_date = (
-        task(extract_column_as_type)
+    process_event_details = (
+        task(process_events_details)
         .validate()
-        .set_task_instance_id("extract_event_date")
+        .set_task_instance_id("process_event_details")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -584,46 +735,90 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=get_events_data,
-            column_name="time",
-            output_type="date",
-            output_column_name="date",
+            client=er_client_name,
+            map_to_titles=True,
+            ordered=True,
+            **(params.get("process_event_details") or {}),
+        )
+        .call()
+    )
+
+    del er_client_name, get_events_data
+
+    local_timezone = (
+        task(get_timezone_from_time_range)
+        .validate()
+        .set_task_instance_id("local_timezone")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(time_range=time_range, **(params.get("local_timezone") or {}))
+        .call()
+    )
+
+    local_event_time = (
+        task(convert_values_to_timezone)
+        .validate()
+        .set_task_instance_id("local_event_time")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=process_event_details,
+            timezone=local_timezone,
+            columns=["time"],
+            **(params.get("local_event_time") or {}),
+        )
+        .call()
+    )
+
+    del process_event_details, local_timezone
+
+    extract_event_date = (
+        task(decompose_datetime)
+        .validate()
+        .set_task_instance_id("extract_event_date")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=local_event_time,
+            datetime_column="time",
+            components=["date"],
+            remove_source=False,
+            column_prefix=None,
             **(params.get("extract_event_date") or {}),
         )
         .call()
     )
 
-    events_temporal = (
-        task(add_temporal_index)
-        .validate()
-        .set_task_instance_id("events_temporal")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=extract_event_date,
-            time_col="date",
-            groupers=groupers,
-            cast_to_datetime=True,
-            format="mixed",
-            **(params.get("events_temporal") or {}),
-        )
-        .call()
-    )
+    del local_event_time
 
     filter_mobile_boma = (
         task(filter_df)
         .validate()
         .set_task_instance_id("filter_mobile_boma")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -631,11 +826,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=events_temporal,
+            df=extract_event_date,
             column_name="event_type",
             op="equal",
             value="mobile_boma_rep",
+            values=None,
             reset_index=True,
             **(params.get("filter_mobile_boma") or {}),
         )
@@ -647,7 +844,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("filter_livestock_predation")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -655,11 +851,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=events_temporal,
+            df=extract_event_date,
             column_name="event_type",
             op="equal",
             value="livestock_predation_rep",
+            values=None,
             reset_index=True,
             **(params.get("filter_livestock_predation") or {}),
         )
@@ -671,7 +869,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("filter_cattle_counts")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -679,11 +876,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=events_temporal,
+            df=extract_event_date,
             column_name="event_type",
             op="equal",
             value="cattle_count",
+            values=None,
             reset_index=True,
             **(params.get("filter_cattle_counts") or {}),
         )
@@ -695,7 +894,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("filter_illegal_grazing")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -703,46 +901,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=events_temporal,
+            df=extract_event_date,
             column_name="event_type",
             op="equal",
             value="illegal_grazing_rep",
+            values=None,
             reset_index=True,
             **(params.get("filter_illegal_grazing") or {}),
         )
         .call()
     )
 
-    process_mobile_boma = (
-        task(process_events_details)
-        .validate()
-        .set_task_instance_id("process_mobile_boma")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=filter_mobile_boma,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_mobile_boma") or {}),
-        )
-        .call()
-    )
+    del extract_event_date
 
     normalize_mobile_boma = (
         task(normalize_json_column)
         .validate()
         .set_task_instance_id("normalize_mobile_boma")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -750,8 +928,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=process_mobile_boma,
+            df=filter_mobile_boma,
             column="event_details",
             skip_if_not_exists=True,
             sort_columns=True,
@@ -760,12 +939,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del filter_mobile_boma
+
     drop_mobile_prefix = (
         task(drop_column_prefix)
         .validate()
         .set_task_instance_id("drop_mobile_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -773,6 +953,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=normalize_mobile_boma,
             prefix="event_details__",
@@ -782,35 +963,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    process_livestock_preds = (
-        task(process_events_details)
-        .validate()
-        .set_task_instance_id("process_livestock_preds")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=filter_livestock_predation,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_livestock_preds") or {}),
-        )
-        .call()
-    )
+    del normalize_mobile_boma
 
     normalize_livestock_preds = (
         task(normalize_json_column)
         .validate()
         .set_task_instance_id("normalize_livestock_preds")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -818,8 +977,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=process_livestock_preds,
+            df=filter_livestock_predation,
             column="event_details",
             skip_if_not_exists=True,
             sort_columns=True,
@@ -828,12 +988,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del filter_livestock_predation
+
     drop_predation_prefix = (
         task(drop_column_prefix)
         .validate()
         .set_task_instance_id("drop_predation_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -841,6 +1002,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=normalize_livestock_preds,
             prefix="event_details__",
@@ -850,35 +1012,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    process_cattle_counts = (
-        task(process_events_details)
-        .validate()
-        .set_task_instance_id("process_cattle_counts")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=filter_cattle_counts,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_cattle_counts") or {}),
-        )
-        .call()
-    )
+    del normalize_livestock_preds
 
     normalize_cattle_count = (
         task(normalize_json_column)
         .validate()
         .set_task_instance_id("normalize_cattle_count")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -886,8 +1026,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=process_cattle_counts,
+            df=filter_cattle_counts,
             column="event_details",
             skip_if_not_exists=True,
             sort_columns=True,
@@ -896,12 +1037,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del filter_cattle_counts
+
     drop_cattle_prefix = (
         task(drop_column_prefix)
         .validate()
         .set_task_instance_id("drop_cattle_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -909,6 +1051,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=normalize_cattle_count,
             prefix="event_details__",
@@ -918,35 +1061,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    process_illegal_grazing = (
-        task(process_events_details)
-        .validate()
-        .set_task_instance_id("process_illegal_grazing")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=filter_illegal_grazing,
-            client=er_client_name,
-            map_to_titles=True,
-            ordered=True,
-            **(params.get("process_illegal_grazing") or {}),
-        )
-        .call()
-    )
+    del normalize_cattle_count
 
     normalize_illegal_grazing = (
         task(normalize_json_column)
         .validate()
         .set_task_instance_id("normalize_illegal_grazing")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -954,8 +1075,9 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=process_illegal_grazing,
+            df=filter_illegal_grazing,
             column="event_details",
             skip_if_not_exists=True,
             sort_columns=True,
@@ -964,12 +1086,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del filter_illegal_grazing
+
     drop_illegal_prefix = (
         task(drop_column_prefix)
         .validate()
         .set_task_instance_id("drop_illegal_prefix")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -977,6 +1100,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=normalize_illegal_grazing,
             prefix="event_details__",
@@ -986,12 +1110,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del normalize_illegal_grazing
+
     map_mobile_boma = (
         task(map_columns)
         .validate()
         .set_task_instance_id("map_mobile_boma")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -999,33 +1124,38 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=drop_mobile_prefix,
             drop_columns=[],
             retain_columns=[
                 "id",
-                "date",
+                "time_date",
                 "event_type",
                 "geometry",
-                "Date of Relocation",
-                "Electric Boma Status",
                 "Mobile Boma Zone",
-                "Nature of the Site",
                 "Reason for relocation",
+                "Nature of the Site",
+                "Electric Boma Status",
             ],
-            rename_columns={},
+            rename_columns={
+                "time_date": "Date",
+                "Reason for relocation": "Reason for Relocation",
+            },
             raise_if_not_found=False,
+            duplicate_strategy="suffix",
             **(params.get("map_mobile_boma") or {}),
         )
         .call()
     )
+
+    del drop_mobile_prefix
 
     summarize_mobile_boma = (
         task(summarize_df)
         .validate()
         .set_task_instance_id("summarize_mobile_boma")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1033,12 +1163,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=map_mobile_boma,
-            groupby_cols=["date"],
+            groupby_cols=["Date"],
             summary_params=[
                 {
-                    "display_name": "boma_events",
+                    "display_name": "Boma Movements",
                     "aggregator": "nunique",
                     "column": "id",
                     "decimal_places": 0,
@@ -1050,12 +1181,32 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    boma_summary_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("boma_summary_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=summarize_mobile_boma,
+            column="Date",
+            **(params.get("boma_summary_csv") or {}),
+        )
+        .call()
+    )
+
     persist_boma_summary = (
         task(persist_df)
         .validate()
         .set_task_instance_id("persist_boma_summary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1063,22 +1214,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filetype="csv",
-            df=summarize_mobile_boma,
-            filename="mobile_boma_movement_summary_table",
+            df=boma_summary_csv,
+            filename="mobile_boma_movements_per_day",
+            columns=None,
+            sanitize=False,
             **(params.get("persist_boma_summary") or {}),
         )
         .call()
     )
 
-    drop_null_mobile = (
-        task(drop_null_geometry_1)
+    del boma_summary_csv
+
+    boma_summary_table_html = (
+        task(draw_table)
         .validate()
-        .set_task_instance_id("drop_null_mobile")
+        .set_task_instance_id("boma_summary_table_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1086,20 +1241,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            gdf=map_mobile_boma,
-            geometry_column="geometry",
-            **(params.get("drop_null_mobile") or {}),
+            dataframe=summarize_mobile_boma,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("boma_summary_table_html") or {}),
         )
         .call()
     )
 
-    generate_mobile_layers = (
-        task(create_scatterplot_layer_1)
+    del summarize_mobile_boma
+
+    boma_summary_table_html_url = (
+        task(persist_text)
         .validate()
-        .set_task_instance_id("generate_mobile_layers")
+        .set_task_instance_id("boma_summary_table_html_url")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1107,50 +1270,103 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=boma_summary_table_html,
+            filename="mobile_boma_movements_per_day.html",
+            **(params.get("boma_summary_table_html_url") or {}),
+        )
+        .call()
+    )
+
+    del boma_summary_table_html
+
+    boma_summary_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("boma_summary_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Mobile Boma Movements per Day",
+            data=boma_summary_table_html_url,
+            **(params.get("boma_summary_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del boma_summary_table_html_url
+
+    drop_null_mobile = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("drop_null_mobile")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(gdf=map_mobile_boma, **(params.get("drop_null_mobile") or {}))
+        .call()
+    )
+
+    del map_mobile_boma
+
+    generate_mobile_layers = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("generate_mobile_layers")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=drop_null_mobile,
             data_url=None,
             layer_style={
-                "get_fill_color": [0, 0, 128],
-                "get_line_color": [0, 0, 128],
-                "get_radius": 3,
-                "opacity": 0.55,
+                "get_fill_color": [242, 142, 43],
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
                 "stroked": True,
             },
             legend={
-                "title": "Movements",
-                "values": [{"label": "Boma movement", "color": "#000080"}],
-                "sort": None,
-                "label_suffix": None,
+                "title": "Events",
+                "values": [{"label": "Boma movement", "color": "#f28e2b"}],
             },
-            geodataframe=drop_null_mobile,
+            zoom=False,
+            tooltip_columns=["Date", "Mobile Boma Zone", "Reason for Relocation"],
             **(params.get("generate_mobile_layers") or {}),
         )
         .call()
     )
 
-    zoom_to_envelope = (
-        task(envelope_gdf)
-        .validate()
-        .set_task_instance_id("zoom_to_envelope")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(gdf=filter_mara_north, **(params.get("zoom_to_envelope") or {}))
-        .call()
-    )
+    del drop_null_mobile
 
-    gdf_image_extent = (
-        task(compute_view_state_from_gdf)
+    combine_mobile_boma = (
+        task(combine_map_layers_pydeck)
         .validate()
-        .set_task_instance_id("gdf_image_extent")
+        .set_task_instance_id("combine_mobile_boma")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1158,29 +1374,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
-        .partial(
-            pitch=0,
-            bearing=0,
-            max_zoom=15,
-            gdf=zoom_to_envelope,
-            **(params.get("gdf_image_extent") or {}),
-        )
-        .call()
-    )
-
-    combine_custom_mobile_boma = (
-        task(combine_deckgl_map_layers)
-        .validate()
-        .set_task_instance_id("combine_custom_mobile_boma")
-        .handle_errors()
         .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
         .partial(
             static_layers=[
                 create_grazing_zones_layer,
@@ -1188,17 +1382,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 create_conservancy_layer,
             ],
             grouped_layers=generate_mobile_layers,
-            **(params.get("combine_custom_mobile_boma") or {}),
+            **(params.get("combine_mobile_boma") or {}),
         )
         .call()
     )
 
+    del generate_mobile_layers
+
     draw_mobile_boma = (
-        task(draw_map_1)
+        task(draw_map)
         .validate()
         .set_task_instance_id("draw_mobile_boma")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1206,25 +1401,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            output_type="html",
             tile_layers=configure_base_maps,
             static=False,
             title=None,
-            max_zoom=10,
+            max_zoom=20,
             legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_mobile_boma,
+            geo_layers=combine_mobile_boma,
             view_state=gdf_image_extent,
             **(params.get("draw_mobile_boma") or {}),
         )
         .call()
     )
 
+    del combine_mobile_boma
+
     persist_mobile_boma_urls = (
         task(persist_text)
         .validate()
         .set_task_instance_id("persist_mobile_boma_urls")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1232,30 +1430,32 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             text=draw_mobile_boma,
-            filename="boma_movement_map.html",
-            filename_suffix=None,
+            filename="mobile_boma_map.html",
             **(params.get("persist_mobile_boma_urls") or {}),
         )
         .call()
     )
+
+    del draw_mobile_boma
 
     mobile_boma_map_widget = (
         task(create_map_widget_single_view)
         .validate()
         .set_task_instance_id("mobile_boma_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Mobile Boma Movement Map",
+            title="Mobile Boma Movements Map",
             data=persist_mobile_boma_urls,
             **(params.get("mobile_boma_map_widget") or {}),
         )
@@ -1267,7 +1467,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("convert_mobile_boma_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1275,6 +1474,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             html_path=persist_mobile_boma_urls,
@@ -1289,12 +1489,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del persist_mobile_boma_urls
+
     map_cattle_count = (
         task(map_columns)
         .validate()
         .set_task_instance_id("map_cattle_count")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1302,32 +1503,36 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=drop_cattle_prefix,
-            drop_columns=["total_cattle_counted_from_all_zones"],
+            drop_columns=[],
             retain_columns=[
-                "date",
+                "time_date",
                 "# cattle in Zone 1 mobile boma",
                 "# cattle in Zone 2/3 mobile boma",
                 "# cattle in Zone 4",
             ],
             rename_columns={
-                "# cattle in Zone 1 mobile boma": "zone_1",
-                "# cattle in Zone 2/3 mobile boma": "zone_2_3",
-                "# cattle in Zone 4": "zone_4",
+                "time_date": "Date",
+                "# cattle in Zone 1 mobile boma": "Zone 1",
+                "# cattle in Zone 2/3 mobile boma": "Zone 2/3",
+                "# cattle in Zone 4": "Zone 4",
             },
             raise_if_not_found=False,
+            duplicate_strategy="suffix",
             **(params.get("map_cattle_count") or {}),
         )
         .call()
     )
 
+    del drop_cattle_prefix
+
     convert_cols_numeric = (
-        task(convert_column_values_to_numeric)
+        task(convert_columns_to_int)
         .validate()
         .set_task_instance_id("convert_cols_numeric")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1335,20 +1540,25 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=map_cattle_count,
-            columns=["zone_1", "zone_2_3", "zone_4"],
+            columns=["Zone 1", "Zone 2/3", "Zone 4"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=True,
             **(params.get("convert_cols_numeric") or {}),
         )
         .call()
     )
 
+    del map_cattle_count
+
     compute_total_count = (
-        task(apply_arithmetic_operation_over_rows_1)
+        task(apply_arithmetic_operation_over_rows)
         .validate()
         .set_task_instance_id("compute_total_count")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1356,22 +1566,24 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=convert_cols_numeric,
-            columns=["zone_1", "zone_2_3", "zone_4"],
+            columns=["Zone 1", "Zone 2/3", "Zone 4"],
             operation="add",
-            output_column="total",
+            output_column="Total",
             **(params.get("compute_total_count") or {}),
         )
         .call()
     )
 
-    rename_cattle_count_display = (
-        task(map_columns)
+    del convert_cols_numeric
+
+    cattle_count_csv = (
+        task(set_index_column)
         .validate()
-        .set_task_instance_id("rename_cattle_count_display")
+        .set_task_instance_id("cattle_count_csv")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1379,19 +1591,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=compute_total_count,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={
-                "date": "Date",
-                "zone_1": "Zone 1",
-                "zone_2_3": "Zone 2/3",
-                "zone_4": "Zone 4",
-                "total": "Total",
-            },
-            raise_if_not_found=False,
-            **(params.get("rename_cattle_count_display") or {}),
+            column="Date",
+            **(params.get("cattle_count_csv") or {}),
         )
         .call()
     )
@@ -1401,7 +1605,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("persist_cattle_count")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1409,22 +1612,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filetype="csv",
-            df=rename_cattle_count_display,
-            filename="total_cattle_count_summary_table",
+            df=cattle_count_csv,
+            filename="cattle_counts",
+            columns=None,
+            sanitize=False,
             **(params.get("persist_cattle_count") or {}),
         )
         .call()
     )
+
+    del cattle_count_csv
 
     cattle_count_table_html = (
         task(draw_table)
         .validate()
         .set_task_instance_id("cattle_count_table_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1432,27 +1639,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            dataframe=rename_cattle_count_display,
+            dataframe=compute_total_count,
             columns=None,
             table_config={
                 "enable_sorting": True,
                 "enable_filtering": True,
-                "enable_download": False,
+                "enable_download": True,
                 "hide_header": False,
             },
-            widget_id="Total Cattle Count Summary",
             **(params.get("cattle_count_table_html") or {}),
         )
         .call()
     )
+
+    del compute_total_count
 
     cattle_count_table_html_url = (
         task(persist_text)
         .validate()
         .set_task_instance_id("cattle_count_table_html_url")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1460,42 +1668,45 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             text=cattle_count_table_html,
-            filename="total_cattle_count_summary_table.html",
-            filename_suffix=None,
+            filename="cattle_counts.html",
             **(params.get("cattle_count_table_html_url") or {}),
         )
         .call()
     )
+
+    del cattle_count_table_html
 
     cattle_count_table_widget = (
         task(create_table_widget_single_view)
         .validate()
         .set_task_instance_id("cattle_count_table_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Total Cattle Count Summary",
+            title="Cattle Counts",
             data=cattle_count_table_html_url,
             **(params.get("cattle_count_table_widget") or {}),
         )
         .call()
     )
 
+    del cattle_count_table_html_url
+
     map_livestock_predation = (
         task(map_columns)
         .validate()
         .set_task_instance_id("map_livestock_predation")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1503,31 +1714,37 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=drop_predation_prefix,
             drop_columns=[],
             retain_columns=[
                 "id",
-                "date",
+                "time_date",
                 "event_type",
                 "geometry",
                 "Livestock Species",
                 "Suspected Predator",
                 "Total livestock affected",
             ],
-            rename_columns={},
+            rename_columns={
+                "time_date": "Date",
+                "Total livestock affected": "Livestock Affected",
+            },
             raise_if_not_found=False,
+            duplicate_strategy="suffix",
             **(params.get("map_livestock_predation") or {}),
         )
         .call()
     )
 
-    summarize_predation_events = (
-        task(summarize_df)
+    del drop_predation_prefix
+
+    predation_unknowns = (
+        task(fill_na)
         .validate()
-        .set_task_instance_id("summarize_predation_events")
+        .set_task_instance_id("predation_unknowns")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1535,16 +1752,123 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=map_livestock_predation,
-            groupby_cols=["date"],
+            value="Unknown",
+            columns=["Livestock Species", "Suspected Predator"],
+            **(params.get("predation_unknowns") or {}),
+        )
+        .call()
+    )
+
+    del map_livestock_predation
+
+    predation_other_predators = (
+        task(replace_column_values)
+        .validate()
+        .set_task_instance_id("predation_other_predators")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=predation_unknowns,
+            columns=["Suspected Predator"],
+            value_map={"Other (specify in comments)": "Unknown"},
+            inplace=False,
+            errors="ignore",
+            **(params.get("predation_other_predators") or {}),
+        )
+        .call()
+    )
+
+    del predation_unknowns
+
+    predation_affected_int = (
+        task(convert_columns_to_int)
+        .validate()
+        .set_task_instance_id("predation_affected_int")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=predation_other_predators,
+            columns=["Livestock Affected"],
+            errors="coerce",
+            fill_value=0,
+            keep_missing=False,
+            **(params.get("predation_affected_int") or {}),
+        )
+        .call()
+    )
+
+    del predation_other_predators
+
+    predation_clean = (
+        task(format_text_column)
+        .validate()
+        .set_task_instance_id("predation_clean")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=predation_affected_int,
+            column="Livestock Species",
+            method="capitalize",
+            **(params.get("predation_clean") or {}),
+        )
+        .call()
+    )
+
+    del predation_affected_int
+
+    summarize_predation_events = (
+        task(summarize_df)
+        .validate()
+        .set_task_instance_id("summarize_predation_events")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=predation_clean,
+            groupby_cols=["Date"],
             summary_params=[
                 {
-                    "display_name": "livestock_predation_events",
+                    "display_name": "Predation Events",
                     "aggregator": "nunique",
                     "column": "id",
                     "decimal_places": 0,
-                }
+                },
+                {
+                    "display_name": "Livestock Affected",
+                    "aggregator": "sum",
+                    "column": "Livestock Affected",
+                    "decimal_places": 0,
+                },
             ],
             reset_index=True,
             **(params.get("summarize_predation_events") or {}),
@@ -1552,12 +1876,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    rename_predation_summary_display = (
-        task(map_columns)
+    predation_summary_csv = (
+        task(set_index_column)
         .validate()
-        .set_task_instance_id("rename_predation_summary_display")
+        .set_task_instance_id("predation_summary_csv")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1565,16 +1888,11 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=summarize_predation_events,
-            drop_columns=[],
-            retain_columns=[],
-            rename_columns={
-                "date": "Date",
-                "livestock_predation_events": "Livestock Predation Events",
-            },
-            raise_if_not_found=False,
-            **(params.get("rename_predation_summary_display") or {}),
+            column="Date",
+            **(params.get("predation_summary_csv") or {}),
         )
         .call()
     )
@@ -1584,7 +1902,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("persist_predation_summary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1592,22 +1909,26 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             filetype="csv",
-            df=rename_predation_summary_display,
-            filename="total_livestock_predation_summary_table",
+            df=predation_summary_csv,
+            filename="livestock_predation_per_day",
+            columns=None,
+            sanitize=False,
             **(params.get("persist_predation_summary") or {}),
         )
         .call()
     )
+
+    del predation_summary_csv
 
     predation_summary_table_html = (
         task(draw_table)
         .validate()
         .set_task_instance_id("predation_summary_table_html")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1615,27 +1936,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            dataframe=rename_predation_summary_display,
+            dataframe=summarize_predation_events,
             columns=None,
             table_config={
                 "enable_sorting": True,
                 "enable_filtering": True,
-                "enable_download": False,
+                "enable_download": True,
                 "hide_header": False,
             },
-            widget_id="Livestock Predation Summary",
             **(params.get("predation_summary_table_html") or {}),
         )
         .call()
     )
+
+    del summarize_predation_events
 
     predation_summary_table_html_url = (
         task(persist_text)
         .validate()
         .set_task_instance_id("predation_summary_table_html_url")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1643,42 +1965,45 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             text=predation_summary_table_html,
-            filename="livestock_predation_summary_table.html",
-            filename_suffix=None,
+            filename="livestock_predation_per_day.html",
             **(params.get("predation_summary_table_html_url") or {}),
         )
         .call()
     )
+
+    del predation_summary_table_html
 
     predation_summary_table_widget = (
         task(create_table_widget_single_view)
         .validate()
         .set_task_instance_id("predation_summary_table_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Livestock Predation Summary",
+            title="Livestock Predation per Day",
             data=predation_summary_table_html_url,
             **(params.get("predation_summary_table_widget") or {}),
         )
         .call()
     )
 
-    capitalize_livestock_species = (
-        task(format_text_column)
+    del predation_summary_table_html_url
+
+    map_livestock_summary = (
+        task(map_columns)
         .validate()
-        .set_task_instance_id("capitalize_livestock_species")
+        .set_task_instance_id("map_livestock_summary")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1686,21 +2011,177 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            df=map_livestock_predation,
-            column="Livestock Species",
-            method="capitalize",
-            **(params.get("capitalize_livestock_species") or {}),
+            df=predation_clean,
+            drop_columns=[],
+            retain_columns=[
+                "Date",
+                "Livestock Species",
+                "Suspected Predator",
+                "Livestock Affected",
+            ],
+            rename_columns={},
+            raise_if_not_found=False,
+            duplicate_strategy="suffix",
+            **(params.get("map_livestock_summary") or {}),
         )
         .call()
     )
+
+    livestock_summary_csv = (
+        task(set_index_column)
+        .validate()
+        .set_task_instance_id("livestock_summary_csv")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=map_livestock_summary,
+            column="Date",
+            **(params.get("livestock_summary_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_livestock_summary = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_livestock_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=livestock_summary_csv,
+            filename="livestock_predation_events",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_livestock_summary") or {}),
+        )
+        .call()
+    )
+
+    del livestock_summary_csv
+
+    livestock_summary_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("livestock_summary_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=map_livestock_summary,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("livestock_summary_table_html") or {}),
+        )
+        .call()
+    )
+
+    del map_livestock_summary
+
+    livestock_summary_table_html_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("livestock_summary_table_html_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=livestock_summary_table_html,
+            filename="livestock_predation_events.html",
+            **(params.get("livestock_summary_table_html_url") or {}),
+        )
+        .call()
+    )
+
+    del livestock_summary_table_html
+
+    livestock_summary_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("livestock_summary_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Livestock Predation Events",
+            data=livestock_summary_table_html_url,
+            **(params.get("livestock_summary_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del livestock_summary_table_html_url
+
+    sort_livestock_species = (
+        task(sort_values)
+        .validate()
+        .set_task_instance_id("sort_livestock_species")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            df=predation_clean,
+            column_name="Livestock Species",
+            ascending=True,
+            na_position="last",
+            **(params.get("sort_livestock_species") or {}),
+        )
+        .call()
+    )
+
+    del predation_clean
 
     apply_livestock_colormap = (
         task(apply_color_map)
         .validate()
         .set_task_instance_id("apply_livestock_colormap")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1708,22 +2189,34 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=sort_livestock_species,
             input_column_name="Livestock Species",
             output_column_name="colors",
-            colormap="tab10",
-            df=capitalize_livestock_species,
+            colormap=[
+                "#e15759",
+                "#f28e2b",
+                "#c77dff",
+                "#ff9da7",
+                "#b07aa1",
+                "#9c755f",
+                "#76b7b2",
+            ],
+            no_data_value="Unknown",
+            no_data_color="#bab0ac",
             **(params.get("apply_livestock_colormap") or {}),
         )
         .call()
     )
 
+    del sort_livestock_species
+
     drop_null_livestock = (
-        task(drop_null_geometry_1)
+        task(drop_null_geometry)
         .validate()
         .set_task_instance_id("drop_null_livestock")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1731,20 +2224,20 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            gdf=apply_livestock_colormap,
-            geometry_column="geometry",
-            **(params.get("drop_null_livestock") or {}),
+            gdf=apply_livestock_colormap, **(params.get("drop_null_livestock") or {})
         )
         .call()
     )
 
+    del apply_livestock_colormap
+
     generate_livestock_layers = (
-        task(create_scatterplot_layer_1)
+        task(create_scatterplot_layer)
         .validate()
         .set_task_instance_id("generate_livestock_layers")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1752,34 +2245,46 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            geodataframe=drop_null_livestock,
+            data_url=None,
             layer_style={
                 "get_fill_color": "colors",
-                "get_line_color": "colors",
-                "get_radius": 3,
-                "opacity": 0.55,
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
                 "stroked": True,
             },
             legend={
-                "title": "Livestock Species",
+                "title": "Livestock species",
                 "label_column": "Livestock Species",
                 "color_column": "colors",
                 "sort": "ascending",
                 "label_suffix": None,
             },
-            data_url=None,
-            geodataframe=drop_null_livestock,
+            zoom=False,
+            tooltip_columns=[
+                "Date",
+                "Livestock Species",
+                "Suspected Predator",
+                "Livestock Affected",
+            ],
             **(params.get("generate_livestock_layers") or {}),
         )
         .call()
     )
 
-    combine_custom_livestock = (
-        task(combine_deckgl_map_layers)
+    del drop_null_livestock
+
+    combine_livestock = (
+        task(combine_map_layers_pydeck)
         .validate()
-        .set_task_instance_id("combine_custom_livestock")
+        .set_task_instance_id("combine_livestock")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1787,6 +2292,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             static_layers=[
                 create_grazing_zones_layer,
@@ -1794,17 +2300,18 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 create_conservancy_layer,
             ],
             grouped_layers=generate_livestock_layers,
-            **(params.get("combine_custom_livestock") or {}),
+            **(params.get("combine_livestock") or {}),
         )
         .call()
     )
 
+    del generate_livestock_layers
+
     draw_livestock_map = (
-        task(draw_map_1)
+        task(draw_map)
         .validate()
         .set_task_instance_id("draw_livestock_map")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1812,25 +2319,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            output_type="html",
             tile_layers=configure_base_maps,
             static=False,
             title=None,
-            max_zoom=10,
+            max_zoom=20,
             legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_livestock,
+            geo_layers=combine_livestock,
             view_state=gdf_image_extent,
             **(params.get("draw_livestock_map") or {}),
         )
         .call()
     )
 
+    del combine_livestock
+
     persist_livestock_urls = (
         task(persist_text)
         .validate()
         .set_task_instance_id("persist_livestock_urls")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1838,30 +2348,32 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             text=draw_livestock_map,
-            filename="livestock_predation_events.html",
-            filename_suffix=None,
+            filename="livestock_predation_map.html",
             **(params.get("persist_livestock_urls") or {}),
         )
         .call()
     )
+
+    del draw_livestock_map
 
     livestock_predation_map_widget = (
         task(create_map_widget_single_view)
         .validate()
         .set_task_instance_id("livestock_predation_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Livestock Predation Events Map",
+            title="Livestock Predation Map",
             data=persist_livestock_urls,
             **(params.get("livestock_predation_map_widget") or {}),
         )
@@ -1873,7 +2385,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("convert_livestock_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -1881,6 +2392,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             html_path=persist_livestock_urls,
@@ -1895,137 +2407,13 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
-    map_livestock_summary = (
-        task(map_columns)
-        .validate()
-        .set_task_instance_id("map_livestock_summary")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=map_livestock_predation,
-            drop_columns=[],
-            retain_columns=[
-                "date",
-                "Livestock Species",
-                "Suspected Predator",
-                "Total livestock affected",
-            ],
-            rename_columns={
-                "Livestock Species": "livestock_species",
-                "Suspected Predator": "suspected_predator",
-                "Total livestock affected": "total_livestock_affected",
-            },
-            raise_if_not_found=False,
-            **(params.get("map_livestock_summary") or {}),
-        )
-        .call()
-    )
-
-    replace_livestock_nulls = (
-        task(fill_missing_values)
-        .validate()
-        .set_task_instance_id("replace_livestock_nulls")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=map_livestock_summary,
-            subset=["suspected_predator", "livestock_species"],
-            value="Unknown",
-            **(params.get("replace_livestock_nulls") or {}),
-        )
-        .call()
-    )
-
-    map_livestock_unknown = (
-        task(replace_column_values)
-        .validate()
-        .set_task_instance_id("map_livestock_unknown")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=replace_livestock_nulls,
-            columns=["suspected_predator"],
-            value_map={"Other (specify in comments)": "Unknown"},
-            inplace=True,
-            errors="ignore",
-            **(params.get("map_livestock_unknown") or {}),
-        )
-        .call()
-    )
-
-    convert_livestock_int = (
-        task(convert_columns_to_int)
-        .validate()
-        .set_task_instance_id("convert_livestock_int")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            df=map_livestock_unknown,
-            columns=["total_livestock_affected"],
-            errors="coerce",
-            fill_value=0,
-            **(params.get("convert_livestock_int") or {}),
-        )
-        .call()
-    )
-
-    persist_livestock_summary = (
-        task(persist_df)
-        .validate()
-        .set_task_instance_id("persist_livestock_summary")
-        .handle_errors()
-        .with_tracing()
-        .skipif(
-            conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
-            ],
-            unpack_depth=1,
-        )
-        .partial(
-            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
-            filetype="csv",
-            filename="livestock_predation_summary_table",
-            df=convert_livestock_int,
-            **(params.get("persist_livestock_summary") or {}),
-        )
-        .call()
-    )
+    del persist_livestock_urls
 
     map_illegal_grazing = (
         task(map_columns)
         .validate()
         .set_task_instance_id("map_illegal_grazing")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2033,30 +2421,38 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             df=drop_illegal_prefix,
             drop_columns=[],
             retain_columns=[
-                "date",
+                "id",
+                "time_date",
                 "event_type",
                 "geometry",
                 "Herd Zone",
                 "Landowner name",
                 "action taken",
             ],
-            rename_columns={},
+            rename_columns={
+                "time_date": "Date",
+                "Landowner name": "Landowner",
+                "action taken": "Action Taken",
+            },
             raise_if_not_found=False,
+            duplicate_strategy="suffix",
             **(params.get("map_illegal_grazing") or {}),
         )
         .call()
     )
 
-    drop_null_grazing = (
-        task(drop_null_geometry_1)
+    del drop_illegal_prefix
+
+    summarize_illegal_grazing = (
+        task(summarize_df)
         .validate()
-        .set_task_instance_id("drop_null_grazing")
+        .set_task_instance_id("summarize_illegal_grazing")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2064,20 +2460,29 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            gdf=map_illegal_grazing,
-            geometry_column="geometry",
-            **(params.get("drop_null_grazing") or {}),
+            df=map_illegal_grazing,
+            groupby_cols=["Date"],
+            summary_params=[
+                {
+                    "display_name": "Illegal Grazing Events",
+                    "aggregator": "nunique",
+                    "column": "id",
+                    "decimal_places": 0,
+                }
+            ],
+            reset_index=True,
+            **(params.get("summarize_illegal_grazing") or {}),
         )
         .call()
     )
 
-    generate_illegal_layers = (
-        task(create_scatterplot_layer_1)
+    illegal_summary_csv = (
+        task(set_index_column)
         .validate()
-        .set_task_instance_id("generate_illegal_layers")
+        .set_task_instance_id("illegal_summary_csv")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2085,33 +2490,180 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            df=summarize_illegal_grazing,
+            column="Date",
+            **(params.get("illegal_summary_csv") or {}),
+        )
+        .call()
+    )
+
+    persist_illegal_summary = (
+        task(persist_df)
+        .validate()
+        .set_task_instance_id("persist_illegal_summary")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            filetype="csv",
+            df=illegal_summary_csv,
+            filename="illegal_grazing_per_day",
+            columns=None,
+            sanitize=False,
+            **(params.get("persist_illegal_summary") or {}),
+        )
+        .call()
+    )
+
+    del illegal_summary_csv
+
+    illegal_summary_table_html = (
+        task(draw_table)
+        .validate()
+        .set_task_instance_id("illegal_summary_table_html")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            dataframe=summarize_illegal_grazing,
+            columns=None,
+            table_config={
+                "enable_sorting": True,
+                "enable_filtering": True,
+                "enable_download": True,
+                "hide_header": False,
+            },
+            **(params.get("illegal_summary_table_html") or {}),
+        )
+        .call()
+    )
+
+    del summarize_illegal_grazing
+
+    illegal_summary_table_html_url = (
+        task(persist_text)
+        .validate()
+        .set_task_instance_id("illegal_summary_table_html_url")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
+            text=illegal_summary_table_html,
+            filename="illegal_grazing_per_day.html",
+            **(params.get("illegal_summary_table_html_url") or {}),
+        )
+        .call()
+    )
+
+    del illegal_summary_table_html
+
+    illegal_summary_table_widget = (
+        task(create_table_widget_single_view)
+        .validate()
+        .set_task_instance_id("illegal_summary_table_widget")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            title="Illegal Grazing per Day",
+            data=illegal_summary_table_html_url,
+            **(params.get("illegal_summary_table_widget") or {}),
+        )
+        .call()
+    )
+
+    del illegal_summary_table_html_url
+
+    drop_null_grazing = (
+        task(drop_null_geometry)
+        .validate()
+        .set_task_instance_id("drop_null_grazing")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(gdf=map_illegal_grazing, **(params.get("drop_null_grazing") or {}))
+        .call()
+    )
+
+    del map_illegal_grazing
+
+    generate_illegal_layers = (
+        task(create_scatterplot_layer)
+        .validate()
+        .set_task_instance_id("generate_illegal_layers")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                any_is_empty_df,
+                any_dependency_skipped,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            geodataframe=drop_null_grazing,
+            data_url=None,
             layer_style={
-                "get_fill_color": [0, 0, 128],
-                "get_line_color": [0, 0, 128],
-                "get_radius": 3,
-                "opacity": 0.55,
+                "get_fill_color": [225, 87, 89],
+                "get_line_color": [33, 33, 33, 220],
+                "get_radius": 6,
+                "radius_units": "pixels",
+                "get_line_width": 1,
+                "line_width_units": "pixels",
+                "opacity": 0.95,
                 "stroked": True,
             },
             legend={
-                "title": "Activity",
-                "values": [{"label": "Illegal grazing", "color": "#000080"}],
-                "sort": None,
-                "label_suffix": None,
+                "title": "Events",
+                "values": [{"label": "Illegal grazing", "color": "#e15759"}],
             },
-            data_url=None,
-            geodataframe=drop_null_grazing,
+            zoom=False,
+            tooltip_columns=["Date", "Herd Zone", "Landowner", "Action Taken"],
             **(params.get("generate_illegal_layers") or {}),
         )
         .call()
     )
 
-    combine_custom_illegal = (
-        task(combine_deckgl_map_layers)
+    del drop_null_grazing
+
+    combine_illegal = (
+        task(combine_map_layers_pydeck)
         .validate()
-        .set_task_instance_id("combine_custom_illegal")
+        .set_task_instance_id("combine_illegal")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2119,6 +2671,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             static_layers=[
                 create_grazing_zones_layer,
@@ -2126,17 +2679,23 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
                 create_conservancy_layer,
             ],
             grouped_layers=generate_illegal_layers,
-            **(params.get("combine_custom_illegal") or {}),
+            **(params.get("combine_illegal") or {}),
         )
         .call()
     )
 
+    del (
+        create_conservancy_layer,
+        create_grazing_zones_layer,
+        create_parcels_layer,
+        generate_illegal_layers,
+    )
+
     draw_illegal_grazing = (
-        task(draw_map_1)
+        task(draw_map)
         .validate()
         .set_task_instance_id("draw_illegal_grazing")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2144,25 +2703,28 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
+            output_type="html",
             tile_layers=configure_base_maps,
             static=False,
             title=None,
-            max_zoom=10,
+            max_zoom=20,
             legend_style={"placement": "bottom-right"},
-            geo_layers=combine_custom_illegal,
+            geo_layers=combine_illegal,
             view_state=gdf_image_extent,
             **(params.get("draw_illegal_grazing") or {}),
         )
         .call()
     )
 
+    del configure_base_maps, gdf_image_extent, combine_illegal
+
     persist_illegal_urls = (
         task(persist_text)
         .validate()
         .set_task_instance_id("persist_illegal_urls")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2170,6 +2732,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             root_path=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             text=draw_illegal_grazing,
@@ -2179,20 +2742,22 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del draw_illegal_grazing
+
     illegal_grazing_map_widget = (
         task(create_map_widget_single_view)
         .validate()
         .set_task_instance_id("illegal_grazing_map_widget")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
-            title="Illegal Grazing Events Map",
+            title="Illegal Grazing Map",
             data=persist_illegal_urls,
             **(params.get("illegal_grazing_map_widget") or {}),
         )
@@ -2204,7 +2769,6 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .validate()
         .set_task_instance_id("convert_illegal_png")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
                 any_is_empty_df,
@@ -2212,6 +2776,7 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             output_dir=os.environ["ECOSCOPE_WORKFLOWS_RESULTS"],
             html_path=persist_illegal_urls,
@@ -2226,33 +2791,227 @@ def main(params: dict[str, Any], validate_params_schema: bool = True):
         .call()
     )
 
+    del persist_illegal_urls
+
+    mobile_boma_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("mobile_boma_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=convert_mobile_boma_png, **(params.get("mobile_boma_image") or {})
+        )
+        .call()
+    )
+
+    del convert_mobile_boma_png
+
+    boma_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("boma_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=persist_boma_summary, **(params.get("boma_summary_file") or {}))
+        .call()
+    )
+
+    del persist_boma_summary
+
+    cattle_count_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("cattle_count_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(files=persist_cattle_count, **(params.get("cattle_count_file") or {}))
+        .call()
+    )
+
+    del persist_cattle_count
+
+    livestock_map_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("livestock_map_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=convert_livestock_png, **(params.get("livestock_map_image") or {})
+        )
+        .call()
+    )
+
+    del convert_livestock_png
+
+    predation_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("predation_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_predation_summary,
+            **(params.get("predation_summary_file") or {}),
+        )
+        .call()
+    )
+
+    del persist_predation_summary
+
+    livestock_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("livestock_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_livestock_summary,
+            **(params.get("livestock_summary_file") or {}),
+        )
+        .call()
+    )
+
+    del persist_livestock_summary
+
+    illegal_grazing_image = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("illegal_grazing_image")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=convert_illegal_png, **(params.get("illegal_grazing_image") or {})
+        )
+        .call()
+    )
+
+    del convert_illegal_png
+
+    illegal_summary_file = (
+        task(create_files_single_view)
+        .validate()
+        .set_task_instance_id("illegal_summary_file")
+        .handle_errors()
+        .skipif(
+            conditions=[
+                never,
+            ],
+            unpack_depth=1,
+        )
+        .with_tracing()
+        .partial(
+            files=persist_illegal_summary, **(params.get("illegal_summary_file") or {})
+        )
+        .call()
+    )
+
+    del persist_illegal_summary
+
     mnc_events_dashboard = (
         task(gather_dashboard)
         .validate()
         .set_task_instance_id("mnc_events_dashboard")
         .handle_errors()
-        .with_tracing()
         .skipif(
             conditions=[
-                any_is_empty_df,
-                any_dependency_skipped,
+                never,
             ],
             unpack_depth=1,
         )
+        .with_tracing()
         .partial(
             details=workflow_details,
             widgets=[
                 mobile_boma_map_widget,
-                livestock_predation_map_widget,
-                illegal_grazing_map_widget,
+                boma_summary_table_widget,
                 cattle_count_table_widget,
+                livestock_predation_map_widget,
                 predation_summary_table_widget,
+                livestock_summary_table_widget,
+                illegal_grazing_map_widget,
+                illegal_summary_table_widget,
             ],
             time_range=time_range,
             groupers=groupers,
+            files=[
+                mobile_boma_image,
+                boma_summary_file,
+                cattle_count_file,
+                livestock_map_image,
+                predation_summary_file,
+                livestock_summary_file,
+                illegal_grazing_image,
+                illegal_summary_file,
+            ],
             **(params.get("mnc_events_dashboard") or {}),
         )
         .call()
+    )
+
+    del (
+        workflow_details,
+        time_range,
+        groupers,
+        boma_summary_table_widget,
+        mobile_boma_map_widget,
+        cattle_count_table_widget,
+        predation_summary_table_widget,
+        livestock_summary_table_widget,
+        livestock_predation_map_widget,
+        illegal_summary_table_widget,
+        illegal_grazing_map_widget,
+        mobile_boma_image,
+        boma_summary_file,
+        cattle_count_file,
+        livestock_map_image,
+        predation_summary_file,
+        livestock_summary_file,
+        illegal_grazing_image,
+        illegal_summary_file,
     )
 
     return mnc_events_dashboard
